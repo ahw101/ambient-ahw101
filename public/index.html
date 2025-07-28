@@ -7,6 +7,20 @@
     <meta name="description" content="The better way to browse." />
     <link rel="icon" type="image/x-icon" href="/public/assets/imgs/logo.png" />
     <title>Ambient</title>
+
+    <!-- Custom CSS for "by Edward" -->
+    <style>
+      .subtitle {
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: 400;
+        color: #aaa;
+        margin-top: -0.5rem;
+        margin-bottom: 1.5rem;
+        letter-spacing: 1px;
+      }
+    </style>
+
     <!-- Critical CSS -->
     <link rel="stylesheet" href="assets/css/global.css" />
     <link rel="stylesheet" href="assets/css/theme/default.css" />
@@ -33,54 +47,58 @@
           <a href="/a">Apps</a>
           <a href="/ai">AI</a>
         </div>
-        <i data-lucide="settings"></i>
+        <i data-lucide="settings" aria-hidden="true"></i>
       </nav>
+
       <div class="news">
-        <i data-lucide=""></i>
-        <p></p>
+        <i data-lucide="info" aria-hidden="true"></i>
+        <p>Latest update coming soon!</p>
       </div>
+
       <h1 class="title">Ambient</h1>
-      <h2>BY EDWARD</h2>
+      <h2 class="subtitle">by Edward</h2>
+
       <div class="searchbarContainer">
-        <i data-lucide="search"></i>
+        <i data-lucide="search" aria-hidden="true"></i>
         <form id="uv-form">
           <input class="searchbar" id="searchbar" type="text" required />
         </form>
       </div>
+
       <div class="shortcutsContain" id="shortcutsContain"></div>
       <div id="greeting"></div>
+
       <div class="pingCounter">
         <div id="pingDot" class="dot"></div>
         <span id="pingValue"></span>
       </div>
+
       <footer>
         <a href="https://github.com/ahw101/ambient-ahw101" target="_blank">GitHub</a>
         <span>\</span>
         <a href="https://www.roblox.com/users/4072754935/profile" target="_blank">Roblox Account</a>
       </footer>
     </div>
+
+    <!-- Scripts -->
     <script src="assets/js/index.js"></script>
     <script src="assets/js/shortcuts.js"></script>
     <script src="assets/js/elements/greeting.js"></script>
     <script src="assets/js/elements/ping.js"></script>
-    <!-- UV Files -->
     <script src="/search/bundle.js"></script>
     <script src="/search/config.js"></script>
-    <!-- DO NOT REMOVE -->
+
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
       lucide.createIcons();
     </script>
-    <!-- DO NOT REMOVE -->
+
+    <!-- Service Worker Setup -->
     <script>
       const form = document.getElementById('uv-form');
       const address = document.getElementById('searchbar');
-      const searchEngine = document.getElementById('uv-search-engine');
-      const error = document.getElementById('uv-error');
-      const errorCode = document.getElementById('uv-error-code');
-      const input = document.querySelector('input');
 
-      // crypts class definition
       class crypts {
         static encode(str) {
           return encodeURIComponent(
@@ -111,18 +129,17 @@
 
         try {
           return new URL(input).toString();
-        } catch (err) {
+        } catch {
           try {
             const url = new URL(`http://${input}`);
-            if (url.hostname.includes('.')) {
-              return url.toString();
-            }
-            throw new Error('Invalid hostname');
-          } catch (err) {
+            if (url.hostname.includes('.')) return url.toString();
+            throw new Error();
+          } catch {
             return searchTemplate.replace('%s', encodeURIComponent(input));
           }
         }
       }
+
       if ('serviceWorker' in navigator) {
         var proxySetting = 'uv';
         let swConfig = {
@@ -134,7 +151,7 @@
         navigator.serviceWorker
           .register(swFile, { scope: swConfigSettings.prefix })
           .then((registration) => {
-            console.log('ServiceWorker registration successful with scope: ', registration.scope);
+            console.log('ServiceWorker registered with scope:', registration.scope);
             form.addEventListener('submit', async (event) => {
               event.preventDefault();
               let encodedUrl = swConfigSettings.prefix + crypts.encode(search(address.value));
